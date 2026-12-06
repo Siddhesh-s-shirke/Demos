@@ -63,15 +63,13 @@ This is a functional browser implementation, but it is not a substitute for a sp
 ## Project structure
 
 ```text
-mspr/
+MSPR/
 ├── index.html
 ├── styles.css
-├── README.md
-└── js/
-    ├── app.js
-    └── workers/
-        ├── analyse.worker.js
-        └── tiles.worker.js
+├── app.js
+├── analyse.worker.js
+├── tiles.worker.js
+└── README.md
 ```
 
 ## Dependencies
