@@ -80,3 +80,15 @@ Loaded from public CDNs at runtime:
 - JSZip 3.10.1 (tile export worker)
 
 For a production/offline deployment, vendor pinned copies of these libraries locally, verify their licenses, and update the script URLs. Browser support for `createImageBitmap`, `OffscreenCanvas`, Web Workers and IndexedDB is required for the full feature set.
+
+## Tiled reconstruction update
+
+The reconstruction engine now calculates the transformed output bounds without applying the former fixed 8-megapixel / 30,000-pixel rejection. It registers one source image at a time, then reconstructs the output in 512 × 512 tiles. Each source is decoded and warped for the current tile, and a Web Worker performs per-pixel local sharpness selection and source attribution. Completed tile pixel data and contribution labels are checkpointed in IndexedDB.
+
+Uploaded originals are retained in the `originals` object store and restored on reload. Tile checkpoints are keyed by the uploaded image IDs, output bounds, reference image and matching settings, so restarting the same reconstruction can reuse completed tiles. Clearing browser site data or IndexedDB removes these local checkpoints.
+
+### Memory and browser limits
+
+Tiling avoids allocating full-output warp buffers and avoids keeping every full-resolution source decoded at once. The existing preview/export interface still requires a final browser canvas, so the complete output canvas itself consumes approximately 4 bytes per output pixel, plus browser/GPU overhead and the contribution map. The application reports a conservative preflight estimate and catches allocation, decoding and storage failures. Browser canvas limits, available RAM and IndexedDB quota remain device-dependent; no browser application can guarantee arbitrarily large output on every Android device.
+
+The tile compositor selects the sharpest measured source sample at each output pixel using a local luminance Laplacian score. Geometric resampling during perspective warping can interpolate between source pixels; this is not additional captured detail. Uncovered output regions remain transparent rather than being filled with generated content.
